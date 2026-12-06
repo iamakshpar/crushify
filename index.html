@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crushify</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1c1b22"><link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#ececf1;--card:#fff;--ink:#1c1b22;--mut:#6b6b76;--line:#e6e6ec;--soft:#f1f1f5}
+@media(prefers-color-scheme:dark){:root{--bg:#121216;--card:#1b1b21;--ink:#f2f2f5;--mut:#9a9aa6;--line:#2a2a33;--soft:#24242c}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);display:grid;place-items:center;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+#auth{width:100%;max-width:380px;background:var(--card);border-radius:24px;padding:28px;box-shadow:0 10px 40px #0001}
+#auth h1{font-size:26px;margin-bottom:4px}#auth p.s{color:var(--mut);margin-bottom:18px}
+.tabs{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;padding:8px;border-radius:9px;color:var(--mut)}.tabs .on{background:var(--card);color:var(--ink);font-weight:600}
+.f{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);margin-bottom:10px}
+.go{width:100%;padding:12px;border-radius:12px;background:var(--ink);color:var(--card);font-weight:600}
+.chk{display:flex;gap:8px;font-size:13px;color:var(--mut);margin:4px 0 12px}
+#err{color:#d33;font-size:13px;min-height:18px;margin-bottom:8px}
+#app{position:fixed;inset:0;background:var(--card);display:flex;overflow:hidden}
+.side{width:390px;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px 0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 6px 12px}.top b{font-size:19px}
+.pill{background:var(--soft);border-radius:20px;padding:4px 11px;font-size:13px}
+.search{background:var(--soft);border-radius:14px;padding:12px 14px;width:100%;border:0;margin-bottom:10px}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:8px}
+.seg button{flex:1;padding:9px;border-radius:11px;color:var(--mut)}.seg .on{background:var(--card);color:var(--ink);font-weight:600}
+#list{flex:1;overflow:auto;margin:0 -6px;padding:0 6px}
+.row{display:flex;gap:12px;padding:12px;border-radius:16px;width:100%;text-align:left;align-items:center}
+.row.on{background:var(--ink);color:var(--card)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;flex:none;color:var(--ink)}
+.row .m{flex:1;min-width:0}.row .n{display:flex;justify-content:space-between;font-weight:600}.row .n small{font-weight:400;opacity:.6}
+.row .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7;font-size:14px}
+.dot{background:var(--ink);color:var(--card);border-radius:10px;font-size:11px;padding:1px 7px;float:right}.row.on .dot{background:var(--card);color:var(--ink)}
+.head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.head .t{flex:1}.head small{color:var(--mut)}.head button{font-size:13px;border:1px solid var(--line);border-radius:20px;padding:5px 11px}
+#back{display:none}
+#msgs{flex:1;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:75%;padding:10px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);word-wrap:break-word;position:relative}
+.b.me{align-self:flex-end;background:var(--ink);color:var(--card);border-color:var(--ink)}
+.b img,.b video{max-width:100%;max-height:300px;border-radius:12px;display:block}
+.b small{display:block;font-size:11px;opacity:.55;margin-top:4px}.b .x{font-size:11px;opacity:.6;margin-left:8px;text-decoration:underline}
+.b.del{opacity:.5;font-style:italic}
+.empty{margin:auto;color:var(--mut)}
+.comp{display:flex;gap:8px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.comp input[type=text]{flex:1;border:1px solid var(--line);border-radius:22px;padding:13px 18px;background:none}
+.ic{width:42px;height:42px;border-radius:50%;background:var(--soft);font-size:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.4px}.logo.big{font-size:30px;margin-bottom:6px}
+.btn-new{width:100%;padding:13px;border-radius:14px;background:var(--ink);color:var(--card);font-weight:700;margin-bottom:12px}
+.btn-new:active{transform:scale(.98)}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}.av.big{width:92px;height:92px;font-size:34px;margin:0 auto 12px}
+button.av{padding:0;border:2px solid var(--line)}
+#modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.mc{background:var(--card);border-radius:22px;padding:24px;width:100%;max-width:400px;max-height:90vh;overflow:auto}.mc h3{margin-bottom:14px}
+.ghost{padding:10px 16px;border-radius:12px;background:var(--soft)}.mc #pick{display:block;margin:0 auto 12px}
+.acts{display:flex;gap:10px;margin-top:6px}.acts>*{flex:1}.hint{color:var(--mut);font-size:13px;margin:6px 0 10px}
+.side{padding:0}.top{height:72px;padding:0 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.btn-new,.search{width:calc(100% - 28px);margin-left:14px;margin-right:14px}.seg{margin:0 14px 8px}#list{margin:0;padding:0 8px}
+.head{height:72px;padding:0 20px}
+.reel{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;min-width:210px;padding:2px 0}.reel b{font-size:15px}.reel span{font-size:12px;opacity:.65}
+@media(max-width:720px){body{padding:0}#app{border-radius:0;height:100%}.side{width:100%;border:0}.main{display:none}
+#app.chat .side{display:none}#app.chat .main{display:flex;width:100%}#back{display:block}}
+</style></head><body>
+
+<div id="auth" hidden>
+  <div class="logo big"></div><p class="s">Messages, photos and videos. Private by design.</p>
+  <div class="tabs"><button id="tin" class="on">Log in</button><button id="tup">Sign up</button></div>
+  <input class="f" id="un" placeholder="Username (a-z, 0-9, _)" autocomplete="username">
+  <input class="f" id="pw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
+  <label class="chk" id="ageb" hidden><input type="checkbox" id="age"> I am 16 or older. I understand characters on Crushify are fictional and run by real people.</label>
+  <div id="err"></div>
+  <button class="go" id="go">Log in</button>
+</div>
+
+<div id="app" hidden>
+  <div class="side">
+    <div class="top"><div class="logo"></div><button class="av" id="me-av" title="Your profile"></button></div>
+    <button class="btn-new" id="new">＋ New chat</button>
+    <input class="search" id="q" placeholder="Search conversations">
+    <div class="seg"><button id="sa" class="on">All</button><button id="su">Unread</button><button id="sx" hidden>Users</button><button id="sr" hidden>Reports</button></div>
+    <div id="list"></div>
+    <button style="padding:12px;color:var(--mut);font-size:13px" id="out">Log out (<span id="meu"></span>)</button>
+  </div>
+  <div class="main">
+    <div class="head" id="head" hidden><button id="back">←</button><div class="av" id="hav"></div>
+      <div class="t"><b id="hn"></b><br><small id="hs">Direct message</small></div>
+      <button id="cust" hidden>✎ Customize</button></div>
+    <div id="msgs"><div class="empty">Select a conversation or start a new one</div></div>
+    <div class="comp" id="comp" hidden>
+      <button class="ic" id="clip" title="Photo or video">📎</button>
+      <input type="file" id="file" accept="image/*,video/*" hidden>
+      <input type="text" id="txt" placeholder="Write a message..." maxlength="2000">
+      <button class="ic" id="send" style="background:var(--ink);color:var(--card)">↑</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://idnhczpyfxqulmstogpg.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkbmhjenB5ZnhxdWxtc3RvZ3BnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NDk1NjQsImV4cCI6MjExMjEyNTU2NH0.frXsxnSMczwe9_EVU4xHo62beg3Cm8C0XAkFCBHmuKM';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mine={},view='chats',isAdmin=false,me,myName='',convs=[],cur=null,msgs=[],filter='all',signup=false,booted=false;
+const seen=()=>JSON.parse(localStorage.getItem('seen')||'{}');
+const ago=t=>{const s=(Date.now()-new Date(t))/1e3;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':new Date(t).toLocaleDateString([], {day:'numeric',month:'short'})};
+const clock=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+const pub=p=>sb.storage.from('avatars').getPublicUrl(p).data.publicUrl;
+const avInner=(n,p)=>p?`<img src="${pub(p)}">`:esc((n||'?')[0]).toUpperCase();
+const setAv=(el,n,p)=>{el.innerHTML=avInner(n,p)};
+const paintHead=c=>{$('#hn').textContent=c.name;setAv($('#hav'),c.name,c.av);$('#hs').textContent=c.char?'Character · run by a real person on the Crushify team':'Direct message'};
+const paintMe=()=>setAv($('#me-av'),mine.display_name||myName,mine.avatar_path);
+const LOGO='<svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" style="fill:var(--ink)"/><text x="16" y="23" text-anchor="middle" font-size="19" font-weight="800" font-family="system-ui" style="fill:var(--card)">C</text></svg><span>Crushify</span>';
+document.querySelectorAll('.logo').forEach(l=>l.innerHTML=LOGO);
+function modal(html,mount){const m=$('#modal');m.innerHTML=`<div class="mc">${html}</div>`;m.hidden=false;m.onclick=e=>{if(e.target===m)m.hidden=true};mount&&mount(m.firstChild)}
+async function upAvatar(file){const b=await shrink(file,400),p=`${me.id}/${crypto.randomUUID()}.jpg`;
+ const {error}=await sb.storage.from('avatars').upload(p,b,{contentType:'image/jpeg'});if(error){alert(error.message);return null}return p}
+function editor(title,name,path,onSave,extra=''){let np=path;
+ modal(`<h3>${title}</h3><div class="av big" id="pv"></div><button class="ghost" id="pick">Choose photo</button>
+ <input type="file" id="pf" accept="image/*" hidden><input class="f" id="pn" placeholder="Display name" maxlength="30" value="${esc(name)}">${extra}
+ <div class="acts"><button class="ghost" id="cx">Cancel</button><button class="go" id="sv">Save</button></div>`,m=>{
+  const q=x=>m.querySelector(x);setAv(q('#pv'),name,np);
+  q('#pick').onclick=()=>q('#pf').click();
+  q('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const p=await upAvatar(f);if(p){np=p;setAv(q('#pv'),name,np)}};
+  q('#cx').onclick=()=>$('#modal').hidden=true;
+  q('#sv').onclick=async()=>{await onSave(q('#pn').value.trim(),np,q);$('#modal').hidden=true}})}
+const IG=/https?:\/\/(?:www\.)?instagram\.com\/(reels?|p|tv)\/([A-Za-z0-9_-]+)/i;
+const igUrl=t=>{const m=(t||'').match(IG);if(!m)return null;const k=m[1].toLowerCase();return `https://www.instagram.com/${k.startsWith('reel')?'reel':k}/${m[2]}/`};
+const fmt=t=>{const u=igUrl(t);return u?`<a class="reel" href="${u}" target="_blank" rel="noopener noreferrer"><b>▶ Instagram Reel</b><span>Tap to open in Instagram</span></a>`:esc(t)};
+/* Reel shared from Instagram arrives as ?text=...&url=...  (Android share sheet -> installed Crushify app) */
+const sp=new URLSearchParams(location.search),raw=[sp.get('url'),sp.get('text'),sp.get('title')].filter(Boolean).join(' ');
+if(raw){const u=igUrl(raw);if(u)localStorage.setItem('pendingReel',u);else localStorage.setItem('badShare','1');history.replaceState({},'',location.pathname)}
+function pickReel(u){modal(`<h3>Send Reel to…</h3><a class="reel" style="margin-bottom:12px"><b>▶ Instagram Reel</b><span>${esc(u.replace('https://www.',''))}</span></a>
+ <input class="f" id="rq" placeholder="Search chats"><div id="rl"></div>`,m=>{
+ const q=m.querySelector('#rq'),box=m.querySelector('#rl');
+ const draw=()=>{const v=q.value.toLowerCase();box.innerHTML=convs.filter(c=>c.name.toLowerCase().includes(v)||c.username.includes(v)).map(c=>`<button class="row" data-id="${c.id}"><div class="av">${avInner(c.name,c.av)}</div><div class="m"><div class="n"><span>${esc(c.name)}</span></div></div></button>`).join('')||'<p class="hint">No chats yet. Start one with “New chat” first, then share again.</p>'};
+ draw();q.oninput=draw;
+ box.onclick=async e=>{const r=e.target.closest('[data-id]');if(!r)return;
+  const {error}=await sb.from('messages').insert({conversation_id:r.dataset.id,body:u});
+  if(error)return alert('Could not send: '+error.message);$('#modal').hidden=true;await open(r.dataset.id)}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+/* ---------- auth ---------- */
+function mode(up){signup=up;$('#tup').classList.toggle('on',up);$('#tin').classList.toggle('on',!up);
+ $('#ageb').hidden=!up;$('#go').textContent=up?'Create account':'Log in';$('#err').textContent=''}
+$('#tin').onclick=()=>mode(false);$('#tup').onclick=()=>mode(true);
+$('#go').onclick=async()=>{
+ const username=$('#un').value.trim().toLowerCase(),password=$('#pw').value,err=$('#err');err.textContent='';
+ const email=username+'@crushify.app';
+ if(!/^[a-z0-9_]{3,20}$/.test(username)||password.length<8){err.textContent='Username: 3-20 letters, numbers or _. Password: 8+ characters.';return}
+ $('#go').disabled=true;
+ if(signup){
+  if(!$('#age').checked){err.textContent='Please confirm you are 16 or older.';$('#go').disabled=false;return}
+  const {data,error}=await sb.functions.invoke('signup',{body:{username,password}});
+  if(error||data?.error){let m=data?.error;
+   if(!m&&error?.context?.json){try{m=(await error.context.json()).error}catch{}}
+   err.textContent=m||('Signup function problem: '+error.message);$('#go').disabled=false;return}
+ }
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error)err.textContent=error.message.includes('Invalid login')?'Wrong username or password.':error.message;
+ $('#go').disabled=false;
+};
+$('#out').onclick=()=>sb.auth.signOut();
+
+window.onerror=(m)=>{$('#auth').hidden=false;$('#err').textContent='Error: '+m};
+window.onunhandledrejection=e=>{$('#auth').hidden=false;$('#err').textContent='Error: '+(e.reason?.message||e.reason)};
+sb.auth.onAuthStateChange((_e,session)=>setTimeout(()=>{
+ if(session){if(!booted){booted=true;me=session.user;boot()}}
+ else{booted=false;me=null;sb.removeAllChannels();$('#app').hidden=true;$('#auth').hidden=false}
+},0));
+sb.auth.getSession().then(({data})=>{if(!data.session)$('#auth').hidden=false});
+
+/* ---------- app ---------- */
+async function boot(){
+ $('#auth').hidden=true;$('#app').hidden=false;
+ let {data:p,error:pe}=await sb.from('profiles').select('username,display_name,avatar_path,bio').eq('id',me.id).single();
+ if(pe){alert('Database needs an update: run fix.sql in Supabase. ('+pe.message+')');({data:p}=await sb.from('profiles').select('username').eq('id',me.id).single())}
+ myName=p?.username||'';mine=p||{};$('#meu').textContent=myName;paintMe();
+ const {data:ad}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();
+ isAdmin=!!ad;$('#sx').hidden=$('#sr').hidden=$('#cust').hidden=!isAdmin;if(isAdmin)$('#meu').textContent=myName+' · admin';
+ await loadConvs();
+ const pr=localStorage.getItem('pendingReel');if(pr){localStorage.removeItem('pendingReel');pickReel(pr)}
+ if(localStorage.getItem('badShare')){localStorage.removeItem('badShare');alert('That was not an Instagram Reel link.')}
+ sb.channel('msgs').on('postgres_changes',{event:'*',schema:'public',table:'messages'},async()=>{
+   await loadConvs();if(cur)await loadMsgs()}).subscribe();
+}
+async function loadConvs(){
+ const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');
+ const ids=[...new Set((cs||[]).map(c=>c.user_a===me.id?c.user_b:c.user_a))];
+ let {data:ps,error:e1}=ids.length?await sb.from('profiles').select('id,username,display_name,avatar_path').in('id',ids):{data:[]};
+ if(e1){console.error(e1);({data:ps}=await sb.from('profiles').select('id,username').in('id',ids))}
+ const {data:ms}=await sb.from('messages').select('conversation_id,sender_id,body,media_type,deleted,created_at').order('created_at',{ascending:false}).limit(400);
+ const {data:pr}=cs?.length?await sb.from('conversation_personas').select('*').in('conversation_id',cs.map(c=>c.id)):{data:[]};
+ const pm=Object.fromEntries((ps||[]).map(p=>[p.id,p]));
+ convs=(cs||[]).map(c=>{const o=pm[c.user_a===me.id?c.user_b:c.user_a]||{};
+   const op=(pr||[]).find(x=>x.conversation_id===c.id&&x.user_id===o.id),mp=(pr||[]).find(x=>x.conversation_id===c.id&&x.user_id===me.id);
+   const last=(ms||[]).find(m=>m.conversation_id===c.id);
+   return{id:c.id,otherId:o.id,username:o.username||'user',name:op?.display_name||o.display_name||o.username||'user',av:op?.avatar_path||o.avatar_path,char:!!(op?.display_name||op?.avatar_path),mine:{name:mp?.display_name,av:mp?.avatar_path},last}});
+ convs.sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
+ renderList();
+ if(cur){const c=convs.find(x=>x.id===cur);if(c){$('#hn').textContent=c.name;paintHead(c)}}
+}
+const preview=m=>!m?'No messages yet':m.deleted?'Message deleted':(m.sender_id===me.id?'You: ':'')+(igUrl(m.body)?'Sent a Reel':m.body||(m.media_type==='video'?'Sent a video':'Sent a photo'));
+const isUnread=c=>c.last&&c.last.sender_id!==me.id&&new Date(c.last.created_at)>new Date(seen()[c.id]||0)&&c.id!==cur;
+function renderList(){
+ if(view!=='chats')return;
+ const q=$('#q').value.toLowerCase();
+ const rows=convs.filter(c=>(c.name.toLowerCase().includes(q)||c.username.includes(q))&&(filter==='all'||isUnread(c)));
+ $('#sa').textContent='All';$('#su').textContent='Unread · '+convs.filter(isUnread).length;
+ $('#list').innerHTML=rows.map(c=>`<button class="row ${c.id===cur?'on':''}" data-id="${c.id}">
+  <div class="av">${avInner(c.name,c.av)}</div><div class="m">
+  <div class="n"><span>${esc(c.name)}</span><small>${c.last?ago(c.last.created_at):''}</small></div>
+  <div class="l">${isUnread(c)?'<span class="dot">new</span>':''}${esc(preview(c.last))}</div></div></button>`).join('')||'<p class="empty" style="padding:20px;text-align:center">No conversations</p>';
+}
+$('#list').onclick=async e=>{const r=e.target.closest('.row');if(!r)return;
+ if(r.dataset.u){const {data:id,error}=await sb.rpc('start_chat',{other:r.dataset.u});if(error)return alert(error.message);
+  view='chats';setSeg('#sa');await loadConvs();return open(id)}
+ if(r.dataset.id)open(r.dataset.id)};
+const setSeg=s=>{document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));$(s).classList.add('on')};
+$('#sx').onclick=async()=>{view='users';setSeg('#sx');
+ const {data}=await sb.from('profiles').select('id,username,created_at').order('created_at',{ascending:false}).limit(300);
+ $('#list').innerHTML=(data||[]).filter(p=>p.id!==me.id).map(p=>`<button class="row" data-u="${p.id}"><div class="av">${esc(p.username[0]).toUpperCase()}</div><div class="m"><div class="n"><span>${esc(p.username)}</span><small>joined ${ago(p.created_at)}</small></div><div class="l">Tap to open chat</div></div></button>`).join('')||'<p class="empty" style="padding:20px">No users yet</p>'};
+$('#sr').onclick=async()=>{view='reports';setSeg('#sr');
+ const {data:rs}=await sb.from('reports').select('*').order('created_at',{ascending:false}).limit(100);
+ const ids=[...new Set((rs||[]).flatMap(r=>[r.reporter,r.reported]))];
+ const {data:ps}=ids.length?await sb.from('profiles').select('id,username').in('id',ids):{data:[]};
+ const n=Object.fromEntries((ps||[]).map(p=>[p.id,p.username]));
+ $('#list').innerHTML=(rs||[]).map(r=>`<div class="row" style="display:block;border-bottom:1px solid var(--line)"><b>${esc(n[r.reported]||'?')}</b> reported by ${esc(n[r.reporter]||'?')} · ${ago(r.created_at)}<div class="l" style="white-space:normal">${esc(r.reason)}</div></div>`).join('')||'<p class="empty" style="padding:20px">No reports</p>'};
+$('#q').oninput=renderList;
+$('#sa').onclick=()=>{view='chats';filter='all';$('#sa').classList.add('on');$('#su').classList.remove('on');renderList()};
+$('#su').onclick=()=>{view='chats';filter='unread';$('#su').classList.add('on');$('#sa').classList.remove('on');renderList()};
+
+async function open(id){
+ cur=id;const c=convs.find(x=>x.id===id);
+ $('#head').hidden=$('#comp').hidden=false;$('#hn').textContent=c.name;paintHead(c);
+ $('#app').classList.add('chat');await loadMsgs();$('#txt').focus();
+}
+$('#back').onclick=()=>{cur=null;$('#app').classList.remove('chat');renderList()};
+async function loadMsgs(){
+ const {data}=await sb.from('messages').select('*').eq('conversation_id',cur).order('created_at').limit(300);
+ msgs=data||[];const s=seen();s[cur]=new Date().toISOString();localStorage.setItem('seen',JSON.stringify(s));
+ const box=$('#msgs');
+ box.innerHTML=msgs.map(m=>{
+  const mine=m.sender_id===me.id;
+  let body=m.deleted?'Message deleted':m.media_path?`<${m.media_type==='video'?'video controls':'img'} data-p="${esc(m.media_path)}"></${m.media_type==='video'?'video':'img'}>`:fmt(m.body);
+  if(m.media_path&&m.body)body+=esc(m.body);
+  return `<div class="b ${mine?'me':''} ${m.deleted?'del':''}">${body}<small>${clock(m.created_at)}${mine&&!m.deleted?`<a class="x" data-del="${m.id}">delete</a>`:''}</small></div>`}).join('')||'<div class="empty">Say hi 👋</div>';
+ box.scrollTop=box.scrollHeight;renderList();
+ box.querySelectorAll('[data-p]').forEach(async el=>{
+  const {data}=await sb.storage.from('media').createSignedUrl(el.dataset.p,3600);if(data)el.src=data.signedUrl});
+}
+$('#msgs').onclick=async e=>{const id=e.target.dataset.del;if(!id)return;
+ await sb.from('messages').update({deleted:true,body:null,media_path:null,media_type:null}).eq('id',id);loadMsgs()};
+
+async function send(row){
+ const {error}=await sb.from('messages').insert({conversation_id:cur,...row});
+ if(error)alert(error.message.includes('row-level')?'Message not sent. You may be blocked.':error.message);
+}
+$('#send').onclick=async()=>{const t=$('#txt').value.trim();if(!t||!cur)return;$('#txt').value='';await send({body:t});loadMsgs()};
+$('#txt').onkeydown=e=>{if(e.key==='Enter')$('#send').click()};
+
+/* ---------- photo / video ---------- */
+$('#clip').onclick=()=>$('#file').click();
+function shrink(file,max=1280){return new Promise(res=>{const img=new Image();img.onload=()=>{
+ const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ c.toBlob(b=>res(b),'image/jpeg',.8)};img.src=URL.createObjectURL(file)})}
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f||!cur)return;
+ const video=f.type.startsWith('video/');
+ if(!video&&!f.type.startsWith('image/'))return alert('Choose a photo or video.');
+ if(video&&f.size>20*1048576)return alert('Videos must be under 20 MB.');
+ const blob=video?f:await shrink(f),ext=video?(f.name.split('.').pop()||'mp4').toLowerCase():'jpg';
+ const path=`${cur}/${crypto.randomUUID()}.${ext}`;
+ $('#clip').textContent='⏳';
+ const {error}=await sb.storage.from('media').upload(path,blob,{contentType:video?f.type:'image/jpeg'});
+ $('#clip').textContent='📎';
+ if(error)return alert('Upload failed: '+error.message);
+ await send({media_path:path,media_type:video?'video':'image'});loadMsgs();
+};
+
+/* ---------- new chat, block, report ---------- */
+$('#new').onclick=()=>modal(`<h3>New chat</h3><input class="f" id="nq" placeholder="Search username..."><div id="nr"></div>`,m=>{
+ const q=m.querySelector('#nq'),box=m.querySelector('#nr');q.focus();
+ q.oninput=async()=>{const v=q.value.trim().toLowerCase().replace(/^@/,'');if(!v){box.innerHTML='';return}
+  const {data,error}=await sb.from('profiles').select('id,username,display_name,avatar_path').ilike('username',v+'%').neq('id',me.id).limit(8);
+  if(error){box.textContent=error.message;return}
+  box.innerHTML=(data||[]).map(p=>`<button class="row" data-u="${p.id}"><div class="av">${avInner(p.display_name||p.username,p.avatar_path)}</div><div class="m"><div class="n"><span>${esc(p.display_name||p.username)}</span></div><div class="l">@${esc(p.username)}</div></div></button>`).join('')||'<p class="hint">No one found</p>'};
+ box.onclick=async e=>{const r=e.target.closest('[data-u]');if(!r)return;
+  const {data:id,error}=await sb.rpc('start_chat',{other:r.dataset.u});if(error)return alert(error.message);
+  $('#modal').hidden=true;await loadConvs();open(id)}});
+$('#me-av').onclick=()=>editor('Your profile',mine.display_name||'',mine.avatar_path,async(n,p,q)=>{
+ const bio=q('#pb').value.trim();const {error}=await sb.from('profiles').update({display_name:n||null,avatar_path:p,bio}).eq('id',me.id);
+ if(error)return alert('Could not save: '+error.message+' (run fix.sql in Supabase)');
+ mine={...mine,display_name:n||null,avatar_path:p,bio};paintMe()},
+ `<input class="f" id="pb" maxlength="120" placeholder="Short bio" value="${esc(mine.bio||'')}">`);
+$('#cust').onclick=()=>{const c=convs.find(x=>x.id===cur);if(!c)return;
+ editor('Your look in this chat',c.mine.name||'',c.mine.av,async(n,p)=>{
+  const {error}=await sb.from('conversation_personas').upsert({conversation_id:cur,user_id:me.id,display_name:n||null,avatar_path:p});
+  if(error)alert('Could not save: '+error.message);loadConvs()},
+ '<p class="hint">Only people in this chat see this name and photo. Never pretend to be a real person.</p>')};
+</script></body></html>
